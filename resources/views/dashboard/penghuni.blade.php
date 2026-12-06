@@ -167,6 +167,13 @@
     .empty-room h3 { margin: 0 0 6px; color: var(--ink); font-size: 1.05rem; }
     .empty-room p { margin: 0; }
 
+    .stat-sub { margin-top: 4px; color: var(--ink-soft); font-size: .84rem; }
+    .stat-link { display: inline-block; margin-top: 10px; color: var(--blue); font-size: .84rem; font-weight: 600; text-decoration: none; }
+    .stat-link:hover { text-decoration: underline; }
+    .stat-value.t-ok   { color: var(--ok-fg); }
+    .stat-value.t-warn { color: var(--warn-fg); }
+    .stat-value.t-bad  { color: #a3281c; }
+
     @media (max-width: 900px) {
         .dashboard-grid { grid-template-columns: 1fr; }
         .room-info { grid-template-columns: 1fr; }
@@ -177,6 +184,8 @@
         .welcome-box { padding: 24px 22px; }
         .welcome-box h1 { font-size: 1.45rem; }
         .room-card { padding: 22px; }
+        .stat-sub { font-size: .74rem; }
+        .stat-link { margin-top: 6px; font-size: .76rem; }
 
         /* Kartu statistik: 2 kotak per baris, lebih ringkas */
         .dashboard-grid {
@@ -232,6 +241,14 @@
             </div>
         </div>
 
+        @php
+            $labelTagihan = [
+                'belum_lunas'         => ['Belum dibayar', 't-warn'],
+                'ditolak'             => ['Ditolak, kirim ulang', 't-bad'],
+                'menunggu_verifikasi' => ['Menunggu verifikasi', 't-warn'],
+                'lunas'               => ['Lunas', 't-ok'],
+            ];
+        @endphp
 
         <div class="panel stat-card">
             <div class="stat-icon tone-indigo">
@@ -240,9 +257,40 @@
 
             <div class="stat-title">Pembayaran</div>
 
-            <div class="stat-value">Belum ada data</div>
-        </div>
+            @if ($tagihan)
+                @php
+                    $label = $labelTagihan[$tagihan->status] ?? [ucfirst(str_replace('_', ' ', $tagihan->status)), ''];
+                    $perluBayar = in_array($tagihan->status, ['belum_lunas', 'ditolak']);
+                @endphp
 
+                <div class="stat-value {{ $label[1] }}">{{ $label[0] }}</div>
+
+                <div class="stat-sub">
+                    Rp {{ number_format($tagihan->jumlah, 0, ',', '.') }}
+                    &middot; {{ $tagihan->bulan ?: $tagihan->periode }}
+                </div>
+
+                @if ($tagihan->status === 'belum_lunas' && $tagihan->tanggal_jatuh_tempo)
+                    <div class="stat-sub">
+                        Jatuh tempo {{ $tagihan->tanggal_jatuh_tempo->format('d/m/Y') }}
+                        @if ($tagihan->tanggal_jatuh_tempo->lt(today())) (terlambat) @endif
+                    </div>
+                @endif
+
+                @if ($perluBayar && $jumlahBelumBayar > 1)
+                    <div class="stat-sub">dan {{ $jumlahBelumBayar - 1 }} tagihan lain</div>
+                @endif
+
+                @if ($perluBayar)
+                    <a class="stat-link" href="{{ route('penghuni.pembayaran.bayar', $tagihan->id) }}">Bayar sekarang</a>
+                @else
+                    <a class="stat-link" href="{{ route('penghuni.pembayaran') }}">Lihat riwayat</a>
+                @endif
+            @else
+                <div class="stat-value">Belum ada tagihan</div>
+                <div class="stat-sub">Tagihan akan tampil di sini.</div>
+            @endif
+        </div>
 
         <div class="panel stat-card">
             <div class="stat-icon tone-amber">
@@ -251,9 +299,19 @@
 
             <div class="stat-title">Keluhan</div>
 
-            <div class="stat-value">0 keluhan</div>
-        </div>
+            <div class="stat-value">{{ $keluhanBerjalan }} keluhan</div>
 
+            <div class="stat-sub">
+                @if ($keluhanBerjalan > 0)
+                    sedang menunggu atau diproses
+                @else
+                    Tidak ada keluhan berjalan
+                @endif
+                @if ($keluhanTotal > 0) &middot; {{ $keluhanTotal }} total @endif
+            </div>
+
+            <a class="stat-link" href="{{ route('penghuni.keluhan') }}">Lihat keluhan</a>
+        </div>
     </div>
 
 

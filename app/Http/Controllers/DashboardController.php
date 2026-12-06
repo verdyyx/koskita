@@ -136,14 +136,52 @@ public function admin()
     ));
 }
 
-   public function penghuni()
-    {
+public function penghuni()
+{
     $penghuni = \App\Models\Penghuni::with('kamar')
         ->where('user_id', auth()->id())
         ->first();
 
-    return view('dashboard.penghuni', compact('penghuni'));
+    $tagihan = null;
+    $jumlahBelumBayar = 0;
+    $keluhanBerjalan = 0;
+    $keluhanTotal = 0;
+
+    if ($penghuni) {
+        $dasar = Pembayaran::where('penghuni_id', $penghuni->id);
+
+        $jumlahBelumBayar = (clone $dasar)
+            ->whereIn('status', ['belum_lunas', 'ditolak'])
+            ->count();
+
+        $tagihan = (clone $dasar)
+                ->whereIn('status', ['belum_lunas', 'ditolak'])
+                ->orderBy('tanggal_jatuh_tempo')
+                ->first()
+            ?? (clone $dasar)
+                ->where('status', 'menunggu_verifikasi')
+                ->latest()
+                ->first()
+            ?? (clone $dasar)
+                ->latest('tanggal_jatuh_tempo')
+                ->first();
+
+        $keluhan = Keluhan::where('penghuni_id', $penghuni->id);
+
+        $keluhanTotal = (clone $keluhan)->count();
+        $keluhanBerjalan = (clone $keluhan)
+            ->whereIn('status', ['menunggu', 'diproses'])
+            ->count();
     }
+
+    return view('dashboard.penghuni', compact(
+        'penghuni',
+        'tagihan',
+        'jumlahBelumBayar',
+        'keluhanBerjalan',
+        'keluhanTotal'
+    ));
+}
 
     public function kamar()
         {
