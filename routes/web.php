@@ -25,7 +25,8 @@ use App\Http\Controllers\AdminUlasanController;
 */
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
-Route::get('/kamar/{kamar}', [HomeController::class, 'detail'])->name('kamar.detail');
+Route::get('/kamar/{kamar}', [HomeController::class, 'detail'])
+    ->name('kamar.detail');
 Route::post('/ulasan', [UlasanController::class, 'store'])
     ->middleware('auth')
     ->name('ulasan.store');

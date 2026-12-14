@@ -68,8 +68,11 @@
 
     .ui-panel-pad { padding: 28px; }
 
-    /* Tombol */
+    /* Tombol + Morph */
     .ui-page .btn {
+        position: relative;
+        overflow: hidden;
+        isolation: isolate;
         display: inline-flex;
         align-items: center;
         gap: 8px;
@@ -83,12 +86,28 @@
         text-decoration: none;
         white-space: nowrap;
         cursor: pointer;
-        transition: background-color .15s, border-color .15s, color .15s;
+        transition:
+            transform .38s cubic-bezier(0.22, 1, 0.36, 1),
+            border-radius .38s cubic-bezier(0.22, 1, 0.36, 1),
+            background-color .22s ease,
+            border-color .22s ease,
+            color .22s ease,
+            box-shadow .38s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .ui-page .btn:hover {
+        border-radius: 999px;
+        transform: translateY(-1px) scale(1.015);
+    }
+    .ui-page .btn:active {
+        transform: scale(0.96);
+        border-radius: 10px;
+        transition-duration: .12s;
     }
 
     .ui-page .btn-sm { padding: 8px 12px; font-size: .84rem; border-radius: 8px; }
     .ui-page .btn-primary { background: var(--blue); color: #fff; }
-    .ui-page .btn-primary:hover { background: var(--blue-dark); }
+    .ui-page .btn-primary:hover { background: var(--blue-dark); box-shadow: 0 8px 18px rgba(37, 99, 235, .26); }
     .ui-page .btn-ghost { background: var(--card); border-color: var(--line); color: var(--ink); }
     .ui-page .btn-ghost:hover { border-color: var(--blue); color: var(--blue); }
     .ui-page .btn-danger { background: var(--card); border-color: var(--line); color: var(--busy-fg); }

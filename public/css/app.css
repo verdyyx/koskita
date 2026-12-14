@@ -75,16 +75,52 @@ a {
 /* BUTTONS */
 
 .btn {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 8px;
     padding: 11px 18px;
     border: none;
-    border-radius: 9px;
+    border-radius: 10px;
     text-decoration: none;
     font-weight: 600;
-    transition: 0.2s ease;
+    transition:
+        transform .38s cubic-bezier(0.22, 1, 0.36, 1),
+        border-radius .38s cubic-bezier(0.22, 1, 0.36, 1),
+        background-color .25s ease,
+        box-shadow .38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(circle at center, rgba(255, 255, 255, .24) 0%, transparent 70%);
+    transform: scale(0.2);
+    opacity: 0;
+    pointer-events: none;
+    z-index: -1;
+    transition: transform .48s cubic-bezier(0.22, 1, 0.36, 1), opacity .3s ease;
+}
+
+.btn:hover::before {
+    transform: scale(1.25);
+    opacity: 1;
+}
+
+.btn:hover {
+    border-radius: 999px;
+    transform: translateY(-1px) scale(1.015);
+}
+
+.btn:active {
+    transform: scale(0.96);
+    border-radius: 10px;
+    transition-duration: .12s;
 }
 
 .btn-primary {
@@ -95,7 +131,7 @@ a {
 .btn-primary:hover {
     background: var(--primary-dark);
     color: white;
-    transform: translateY(-1px);
+    box-shadow: 0 10px 22px rgba(37, 99, 235, .28);
 }
 
 .btn-danger {

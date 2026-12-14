@@ -53,8 +53,24 @@
         .nav-kanan { display: flex; align-items: center; gap: 18px; }
         .kembali { color: var(--muted); font-weight: 500; font-size: .92rem; }
         .kembali:hover { color: var(--text); }
-        .pill { display: inline-block; padding: 9px 24px; border-radius: 999px; background: var(--accent); color: #fff; font-weight: 600; font-size: .95rem; box-shadow: 0 8px 22px rgba(37, 99, 235, .3); }
-        .pill:hover { background: var(--accent-dark); }
+        .pill {
+            display: inline-block;
+            padding: 9px 24px;
+            border-radius: 999px;
+            background: var(--accent);
+            color: #fff;
+            font-weight: 600;
+            font-size: .95rem;
+            box-shadow: 0 8px 22px rgba(37, 99, 235, .3);
+            transition: transform .4s cubic-bezier(0.22, 1, 0.36, 1), border-radius .4s cubic-bezier(0.22, 1, 0.36, 1), background-color .25s ease, box-shadow .4s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .pill:hover {
+            background: var(--accent-dark);
+            border-radius: 14px;
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 12px 26px rgba(37, 99, 235, .42);
+        }
+        .pill:active { transform: scale(0.95); border-radius: 999px; }
 
         .remah { margin: 22px 0 6px; color: var(--muted); font-size: .88rem; }
         .remah a:hover { color: var(--accent-soft); }
@@ -85,11 +101,21 @@
         .fas li { display: flex; align-items: center; gap: 10px; color: #c3cbe3; font-size: .95rem; }
         .fas svg { width: 18px; height: 18px; flex: none; fill: none; stroke: var(--ok); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
         .kosong-fas { color: var(--muted); font-size: .92rem; }
-        .aksi { display: block; text-align: center; padding: 13px; border-radius: 999px; font-weight: 700; margin-top: 12px; }
+        .aksi {
+            display: block;
+            text-align: center;
+            padding: 13px;
+            border-radius: 999px;
+            font-weight: 700;
+            margin-top: 12px;
+            transition: transform .4s cubic-bezier(0.22, 1, 0.36, 1), border-radius .4s cubic-bezier(0.22, 1, 0.36, 1), background-color .25s ease, border-color .25s ease, box-shadow .4s cubic-bezier(0.22, 1, 0.36, 1);
+        }
         .aksi.ya { background: var(--accent); color: #fff; box-shadow: 0 8px 22px rgba(37, 99, 235, .3); }
-        .aksi.ya:hover { background: var(--accent-dark); }
+        .aksi.ya:hover { background: var(--accent-dark); border-radius: 16px; transform: translateY(-2px) scale(1.015); box-shadow: 0 12px 28px rgba(37, 99, 235, .42); }
+        .aksi.ya:active { transform: scale(0.96); border-radius: 999px; }
         .aksi.garis { border: 1px solid var(--field-line); color: var(--text); font-weight: 600; }
-        .aksi.garis:hover { border-color: var(--accent); }
+        .aksi.garis:hover { border-color: var(--accent); background: rgba(37, 99, 235, .1); border-radius: 16px; transform: translateY(-2px); }
+        .aksi.garis:active { transform: scale(0.96); border-radius: 999px; }
         .aksi.tidak { background: rgba(255, 255, 255, .06); color: var(--muted); cursor: not-allowed; }
         .catatan { margin-top: 14px; color: var(--muted); font-size: .8rem; text-align: center; }
 
@@ -120,7 +146,10 @@
             .info { position: static; }
         }
         @media (max-width: 560px) {
-            .kembali { display: flex; }
+            .nav-kanan { gap: 10px; }
+            .brand { font-size: 1.15rem; }
+            .kembali { display: flex; font-size: .85rem; }
+            .pill { padding: 8px 16px; font-size: .88rem; }
             .info { padding: 20px; }
             .info h1 { font-size: 1.45rem; }
             .harga { font-size: 1.6rem; }

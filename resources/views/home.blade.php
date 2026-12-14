@@ -12,6 +12,18 @@
     <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap"></noscript>
 
+    <script>
+        (function () {
+            var root = document.documentElement;
+            root.classList.add('home-lazy-ready');
+            setTimeout(function () {
+                if (!window.__homeLazyBooted) {
+                    root.classList.remove('home-lazy-ready');
+                }
+            }, 1800);
+        })();
+    </script>
+
     <style>
         :root {
             --accent: #2563eb;
@@ -49,22 +61,96 @@
         .menu { display: flex; gap: 26px; }
         .menu a { color: var(--muted); font-weight: 500; font-size: .95rem; transition: color .15s; }
         .menu a:hover { color: var(--text); }
-        .pill { display: inline-block; padding: 9px 24px; border-radius: 999px; background: var(--accent); color: #fff; font-weight: 600; font-size: .95rem; box-shadow: 0 8px 22px rgba(37, 99, 235, .3); transition: background-color .15s; border: 0; cursor: pointer; font-family: inherit; }
-        .pill:hover { background: var(--accent-dark); }
+        .pill {
+            position: relative;
+            overflow: hidden;
+            isolation: isolate;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 9px 24px;
+            border-radius: 999px;
+            background: var(--accent);
+            color: #fff;
+            font-weight: 600;
+            font-size: .95rem;
+            box-shadow: 0 8px 22px rgba(37, 99, 235, .3);
+            border: 0;
+            cursor: pointer;
+            font-family: inherit;
+            transition:
+                transform .42s cubic-bezier(0.22, 1, 0.36, 1),
+                border-radius .42s cubic-bezier(0.22, 1, 0.36, 1),
+                background-color .28s ease,
+                box-shadow .42s cubic-bezier(0.22, 1, 0.36, 1),
+                padding .38s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .pill:hover {
+            background: var(--accent-dark);
+            border-radius: 14px;
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 14px 30px rgba(37, 99, 235, .42);
+        }
+        .pill:active {
+            transform: translateY(0) scale(0.95);
+            border-radius: 999px;
+            transition-duration: .14s;
+        }
 
-        /* Tombol kanan navbar + hamburger */
+        /* Morph liquid glow surface untuk semua tombol interaktif */
+        .pill::before,
+        .aksi.ya::before,
+        .aksi.lihat::before,
+        .btn-buka-ulasan::before,
+        .ulasan-ajakan a::before,
+        .filter-btn::before {
+            content: '';
+            position: absolute;
+            left: var(--mx, 50%);
+            top: var(--my, 50%);
+            width: 140%;
+            aspect-ratio: 1;
+            border-radius: 44% 56% 52% 48% / 48% 44% 56% 52%;
+            background: radial-gradient(circle, rgba(255, 255, 255, .24) 0%, rgba(143, 176, 255, .08) 45%, transparent 72%);
+            transform: translate(-50%, -50%) scale(0);
+            opacity: 0;
+            pointer-events: none;
+            z-index: -1;
+            transition:
+                transform .55s cubic-bezier(0.22, 1, 0.36, 1),
+                opacity .38s ease,
+                border-radius .55s ease;
+        }
+        .pill:hover::before,
+        .aksi.ya:hover::before,
+        .aksi.lihat:hover::before,
+        .btn-buka-ulasan:hover::before,
+        .ulasan-ajakan a:hover::before,
+        .filter-btn:hover::before {
+            transform: translate(-50%, -50%) scale(1.15) rotate(18deg);
+            border-radius: 50%;
+            opacity: 1;
+        }
+        .pill.is-morphing-submit,
+        .btn-buka-ulasan.is-morphing-submit {
+            border-radius: 999px;
+            transform: scale(0.97);
+            opacity: .88;
+        }
+
+        /* Tombol kanan navbar */
         .nav-kanan { display: flex; align-items: center; gap: 10px; }
-        .hamburger { display: none; width: 42px; height: 42px; padding: 0; place-items: center; background: rgba(255, 255, 255, .07); border: 1px solid var(--field-line); border-radius: 12px; color: var(--text); cursor: pointer; transition: background-color .15s, border-color .15s; }
-        .hamburger:hover { background: rgba(255, 255, 255, .13); border-color: rgba(143, 176, 255, .45); }
-        .hamburger svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
-        .hamburger .ikon-tutup { display: none; }
-        .nav.buka .hamburger .ikon-buka { display: none; }
-        .nav.buka .hamburger .ikon-tutup { display: block; }
+
+        /* Floating Liquid Glass Bottom Dock (iOS 26/27 style, khusus mobile) */
+        .bottom-dock {
+            display: none;
+        }
 
         /* Hero */
         .hero {
         position: relative;
-        overflow: hidden;
+        overflow: visible;
         padding: 84px 0 110px;
         text-align: center;
 
@@ -76,6 +162,7 @@
         background-position: center;
         background-attachment: fixed;
     }
+        .rings-wrap { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
         .rings { position: absolute; top: -200px; left: 50%; width: 0; height: 0; pointer-events: none; }
         .rings span { position: absolute; top: 50%; left: 50%; border: 1px solid rgba(255, 255, 255, .06); border-radius: 50%; transform: translate(-50%, -50%); }
         .rings span:nth-child(1) { width: 560px; height: 560px; }
@@ -99,20 +186,20 @@
 
         .hero h1 {
             opacity: 0;
-            animation: heroFadeUp 1s ease forwards;
-            animation-delay: 0.2s;
+            animation: heroFadeUp .78s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            animation-delay: 0.08s;
         }
 
         .hero p {
             opacity: 0;
-            animation: heroFadeUp 1s ease forwards;
-            animation-delay: 0.5s;
+            animation: heroFadeUp .78s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            animation-delay: 0.12s;
         }
 
         .hero .cari {
             opacity: 0;
-            animation: heroFadeUp 1s ease forwards;
-            animation-delay: 0.8s;
+            animation: heroFadeUp .78s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            animation-delay: 0.16s;
         }
 
         /* Menghormati pengaturan pengurangan animasi */
@@ -127,16 +214,68 @@
         }
 
         /* Kolom cari */
-        .cari { max-width: 820px; margin: 0 auto; padding: 10px; display: flex; gap: 10px; align-items: center; background: rgba(15, 20, 38, .92); border: 1px solid var(--field-line); border-radius: 999px; box-shadow: 0 18px 50px rgba(0, 0, 0, .45); position: relative; }
+        .cari { max-width: 820px; margin: 0 auto; padding: 10px; display: flex; gap: 10px; align-items: center; background: rgba(15, 20, 38, .92); border: 1px solid var(--field-line); border-radius: 999px; box-shadow: 0 18px 50px rgba(0, 0, 0, .45); position: relative; z-index: 10; }
         .cari .kolom { flex: 1; display: flex; align-items: center; gap: 10px; padding: 0 18px; }
         .cari .kolom svg { width: 20px; height: 20px; flex: none; fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
         .cari input[type=text] { width: 100%; height: 46px; background: none; border: 0; color: var(--text); font: inherit; font-size: .98rem; }
         .cari input[type=text]::placeholder { color: #5d6786; }
         .cari input[type=text]:focus { outline: none; }
-        .filter-btn { list-style: none; cursor: pointer; padding: 10px 20px; border-radius: 999px; border: 1px solid var(--accent); color: var(--accent-soft); font-weight: 600; font-size: .92rem; white-space: nowrap; }
+        .filter-btn {
+            position: relative;
+            overflow: hidden;
+            isolation: isolate;
+            list-style: none;
+            cursor: pointer;
+            padding: 10px 20px;
+            border-radius: 999px;
+            border: 1px solid var(--accent);
+            color: var(--accent-soft);
+            font-weight: 600;
+            font-size: .92rem;
+            white-space: nowrap;
+            transition:
+                transform .38s cubic-bezier(0.22, 1, 0.36, 1),
+                border-radius .38s cubic-bezier(0.22, 1, 0.36, 1),
+                background-color .28s ease,
+                color .25s ease,
+                border-color .28s ease,
+                box-shadow .38s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .filter-btn:hover {
+            border-radius: 14px;
+            background: rgba(37, 99, 235, .14);
+            color: #fff;
+            transform: translateY(-1px);
+            box-shadow: 0 8px 20px rgba(37, 99, 235, .22);
+        }
+        .filter-btn:active { transform: scale(0.95); }
+        .filter[open] .filter-btn {
+            border-radius: 14px;
+            background: rgba(37, 99, 235, .24);
+            border-color: var(--accent-soft);
+            color: #fff;
+        }
         .filter-btn::-webkit-details-marker { display: none; }
         .filter { position: static; }
-        .filter-panel { position: absolute; right: 120px; top: calc(100% + 10px); width: 280px; text-align: left; background: var(--field); border: 1px solid var(--field-line); border-radius: 20px; padding: 18px; box-shadow: 0 18px 40px rgba(0, 0, 0, .5); z-index: 5; }
+        .filter-panel {
+            position: absolute;
+            right: 120px;
+            top: calc(100% + 10px);
+            width: 280px;
+            text-align: left;
+            background: var(--field);
+            border: 1px solid var(--field-line);
+            border-radius: 20px;
+            padding: 18px;
+            box-shadow: 0 18px 40px rgba(0, 0, 0, .5);
+            z-index: 20;
+            transform-origin: top right;
+            animation: panelMorphIn .32s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        @keyframes panelMorphIn {
+            from { opacity: 0; transform: translateY(-8px) scale(0.94); border-radius: 28px; }
+            to { opacity: 1; transform: translateY(0) scale(1); border-radius: 20px; }
+        }
         .filter-panel label { display: block; font-size: .82rem; color: var(--muted); margin: 10px 0 5px; }
         .filter-panel label:first-child { margin-top: 0; }
         .filter-panel select { width: 100%; height: 42px; padding: 0 14px; background: var(--bg-top); color: var(--text); border: 1px solid var(--field-line); border-radius: 999px; font: inherit; }
@@ -152,12 +291,62 @@
         h2 { font-size: clamp(1.4rem, 3vw, 1.9rem); font-weight: 700; letter-spacing: -0.01em; margin-bottom: 6px; }
         .sub { color: var(--muted); margin-bottom: 26px; max-width: 560px; }
 
-        /* Tab harga */
-        .tabs { display: flex; gap: 6px; flex-wrap: wrap; border-bottom: 1px solid var(--field-line); margin-bottom: 8px; }
-        .tab { padding: 10px 18px; color: var(--muted); font-weight: 600; font-size: .92rem; border-bottom: 2px solid transparent; margin-bottom: -1px; transition: color .15s; }
-        .tab:hover { color: var(--text); }
-        .tab.aktif { color: var(--accent-soft); border-color: var(--accent); }
-        .meta { color: var(--muted); font-size: .88rem; margin: 14px 0 20px; }
+        /* Tab harga + morphing indicator */
+        .tabs {
+            position: relative;
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            border-bottom: 1px solid var(--field-line);
+            margin-bottom: 8px;
+            padding-bottom: 2px;
+        }
+        .tab {
+            position: relative;
+            z-index: 1;
+            padding: 10px 18px;
+            color: var(--muted);
+            font-weight: 600;
+            font-size: .92rem;
+            border-radius: 999px;
+            border-bottom: 2px solid transparent;
+            margin-bottom: -1px;
+            transition:
+                color .25s ease,
+                background-color .28s ease,
+                border-radius .36s cubic-bezier(0.22, 1, 0.36, 1),
+                transform .36s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .tab:hover { color: var(--text); border-radius: 12px; background: rgba(255, 255, 255, .04); }
+        .tab:active { transform: scale(0.95); }
+        .tab.aktif { color: var(--accent-soft); }
+        .tabs.has-indicator .tab.aktif { border-color: transparent; }
+        .tab-indicator {
+            position: absolute;
+            left: 0;
+            bottom: 2px;
+            height: calc(100% - 6px);
+            border-radius: 12px;
+            background: rgba(37, 99, 235, .16);
+            border: 1px solid rgba(143, 176, 255, .32);
+            box-shadow: 0 4px 16px rgba(37, 99, 235, .18);
+            pointer-events: none;
+            opacity: 0;
+            transition:
+                transform .42s cubic-bezier(0.22, 1, 0.36, 1),
+                width .42s cubic-bezier(0.22, 1, 0.36, 1),
+                height .38s cubic-bezier(0.22, 1, 0.36, 1),
+                opacity .25s ease,
+                border-radius .42s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .tab-indicator.ready { opacity: 1; }
+        .meta { color: var(--muted); font-size: .88rem; margin: 14px 0 20px; transition: opacity .28s ease, transform .35s cubic-bezier(0.22, 1, 0.36, 1); }
+        .meta.is-updating { opacity: .45; transform: translateY(3px); }
+        .kamar-stage {
+            position: relative;
+            transition: height .48s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .kamar-stage.is-animating-height { overflow: hidden; }
 
         /* Tombol Navigasi Slider */
         .slider-controls {
@@ -176,14 +365,26 @@
             color: var(--text);
             font-size: 17px;
             cursor: pointer;
-            transition: .25s ease;
+            transition:
+                transform .38s cubic-bezier(0.22, 1, 0.36, 1),
+                border-radius .38s cubic-bezier(0.22, 1, 0.36, 1),
+                background-color .28s ease,
+                border-color .28s ease,
+                color .25s ease,
+                box-shadow .38s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         .slider-controls button:hover {
             background: var(--accent);
             color: white;
             border-color: var(--accent);
+            border-radius: 14px;
             transform: scale(1.08);
+            box-shadow: 0 8px 20px rgba(37, 99, 235, .35);
+        }
+        .slider-controls button:active {
+            transform: scale(0.92);
+            border-radius: 50%;
         }
 
         @media (max-width: 760px) {
@@ -236,12 +437,42 @@
         .fas span { background: rgba(37, 99, 235, .15); color: var(--accent-soft); padding: 2px 10px; border-radius: 999px; font-size: .78rem; }
         .harga { font-size: 1.3rem; font-weight: 800; margin-top: auto; padding-top: 6px; }
         .harga small { color: var(--muted); font-size: .82rem; font-weight: 500; }
-        .aksi { display: block; text-align: center; padding: 11px; border-radius: 999px; font-weight: 600; font-size: .94rem; margin-top: 6px; }
-        .aksi.ya { background: var(--accent); color: #fff; box-shadow: 0 8px 22px rgba(37, 99, 235, .3); transition: background-color .15s; }
-        .aksi.ya:hover { background: var(--accent-dark); }
+        .aksi {
+            position: relative;
+            overflow: hidden;
+            isolation: isolate;
+            display: block;
+            text-align: center;
+            padding: 11px;
+            border-radius: 999px;
+            font-weight: 600;
+            font-size: .94rem;
+            margin-top: 6px;
+            transition:
+                transform .42s cubic-bezier(0.22, 1, 0.36, 1),
+                border-radius .42s cubic-bezier(0.22, 1, 0.36, 1),
+                background-color .28s ease,
+                border-color .28s ease,
+                color .25s ease,
+                box-shadow .42s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .aksi.ya { background: var(--accent); color: #fff; box-shadow: 0 8px 22px rgba(37, 99, 235, .3); }
+        .aksi.ya:hover {
+            background: var(--accent-dark);
+            border-radius: 15px;
+            transform: translateY(-2px) scale(1.015);
+            box-shadow: 0 14px 28px rgba(37, 99, 235, .42);
+        }
+        .aksi.ya:active { transform: scale(0.96); border-radius: 999px; transition-duration: .14s; }
         .aksi.tidak { background: rgba(255, 255, 255, .06); color: var(--muted); cursor: not-allowed; }
         .aksi.lihat { background: transparent; border: 1px solid var(--field-line); color: var(--text); margin-top: 0; }
-        .aksi.lihat:hover { border-color: var(--accent); }
+        .aksi.lihat:hover {
+            border-color: var(--accent);
+            background: rgba(37, 99, 235, .1);
+            border-radius: 15px;
+            transform: translateY(-2px);
+        }
+        .aksi.lihat:active { transform: scale(0.96); border-radius: 999px; transition-duration: .14s; }
         .kosongan { background: var(--field); border: 1px dashed var(--field-line); border-radius: 22px; padding: 44px 20px; text-align: center; color: var(--muted); }
 
         /* Kenapa + alur */
@@ -253,13 +484,23 @@
         .kotak4 b { display: block; margin-bottom: 6px; font-size: 1.02rem; }
         .kotak4 p { color: var(--muted); font-size: .92rem; }
 
-        /* FAQ */
+        /* FAQ + Layout Animation */
         .faq { max-width: 760px; display: grid; gap: 12px; }
-        .faq details { background: var(--field); border: 1px solid var(--field-line); border-radius: 18px; padding: 4px 22px; }
-        .faq summary { cursor: pointer; list-style: none; padding: 16px 0; font-weight: 600; display: flex; justify-content: space-between; gap: 12px; }
+        .faq details { background: var(--field); border: 1px solid var(--field-line); border-radius: 18px; padding: 4px 22px; overflow: hidden; transition: border-color .28s ease, box-shadow .35s ease; }
+        .faq details[open] { border-color: rgba(37, 99, 235, .42); box-shadow: 0 10px 28px rgba(5, 7, 15, .32); }
+        .faq summary { cursor: pointer; list-style: none; padding: 16px 0; font-weight: 600; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
         .faq summary::-webkit-details-marker { display: none; }
-        .faq summary::after { content: '+'; color: var(--accent-soft); font-size: 1.3rem; line-height: 1; }
-        .faq details[open] summary::after { content: '\2212'; }
+        .faq summary::after {
+            content: '+';
+            color: var(--accent-soft);
+            font-size: 1.3rem;
+            line-height: 1;
+            display: inline-block;
+            transition: transform .36s cubic-bezier(0.22, 1, 0.36, 1), color .25s ease;
+        }
+        .faq details[open] summary::after { content: '\2212'; transform: rotate(180deg); color: #fff; }
+        .faq-body { display: grid; grid-template-rows: 1fr; }
+        .faq-inner { overflow: hidden; }
         .faq details p { color: var(--muted); padding-bottom: 18px; font-size: .94rem; }
 
         /* Kontak */
@@ -283,10 +524,30 @@
         .foot-brand svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
         .foot-bawah { border-top: 1px solid var(--field-line); padding: 22px 0 96px; color: #5d6786; font-size: .85rem; text-align: center; }
 
-        /* WhatsApp melayang */
+        /* WhatsApp melayang + morph */
         .wa { position: fixed; right: 18px; bottom: 18px; z-index: 40; display: flex; align-items: center; gap: 10px; }
-        .wa span { background: var(--field); border: 1px solid var(--field-line); padding: 8px 16px; border-radius: 999px; font-weight: 600; font-size: .9rem; }
-        .wa i { width: 52px; height: 52px; border-radius: 50%; background: #22c55e; display: grid; place-items: center; box-shadow: 0 10px 26px rgba(34, 197, 94, .4); }
+        .wa span {
+            background: var(--field);
+            border: 1px solid var(--field-line);
+            padding: 8px 16px;
+            border-radius: 999px;
+            font-weight: 600;
+            font-size: .9rem;
+            transition: transform .38s cubic-bezier(0.22, 1, 0.36, 1), border-radius .38s cubic-bezier(0.22, 1, 0.36, 1), border-color .28s ease;
+        }
+        .wa i {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background: #22c55e;
+            display: grid;
+            place-items: center;
+            box-shadow: 0 10px 26px rgba(34, 197, 94, .4);
+            transition: transform .42s cubic-bezier(0.22, 1, 0.36, 1), border-radius .42s cubic-bezier(0.22, 1, 0.36, 1), box-shadow .38s ease;
+        }
+        .wa:hover i { border-radius: 18px; transform: scale(1.08) rotate(-6deg); box-shadow: 0 14px 32px rgba(34, 197, 94, .52); }
+        .wa:hover span { border-radius: 14px; border-color: rgba(74, 222, 128, .45); transform: translateX(-3px); }
+        .wa:active i { transform: scale(0.93); border-radius: 50%; }
         .wa i svg { width: 28px; height: 28px; fill: #fff; }
 
         a:focus-visible, summary:focus-visible, button:focus-visible, select:focus-visible { outline: 3px solid rgba(143, 176, 255, .6); outline-offset: 2px; }
@@ -371,12 +632,26 @@
             color: var(--text);
             font-size: 18px;
             cursor: pointer;
-            transition: .2s;
+            transition:
+                transform .38s cubic-bezier(0.22, 1, 0.36, 1),
+                border-radius .38s cubic-bezier(0.22, 1, 0.36, 1),
+                background-color .28s ease,
+                border-color .28s ease,
+                color .25s ease,
+                box-shadow .38s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         .galeri-nav:hover {
             background: var(--accent);
+            border-color: var(--accent);
+            border-radius: 14px;
+            transform: scale(1.08);
             color: white;
+            box-shadow: 0 8px 20px rgba(37, 99, 235, .35);
+        }
+        .galeri-nav:active {
+            transform: scale(0.92);
+            border-radius: 50%;
         }
 
         .lightbox {
@@ -388,6 +663,40 @@
             margin: auto;
             overflow: visible;
         }
+        .lightbox[open] {
+            animation: lightboxMorphIn .36s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .lightbox::backdrop {
+            background: rgba(5, 7, 15, .8);
+            backdrop-filter: blur(6px);
+        }
+        @keyframes lightboxMorphIn {
+            from { opacity: 0; transform: scale(0.9) translateY(14px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .lightbox-tutup {
+            position: absolute;
+            top: -16px;
+            right: -12px;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            border: 1px solid var(--field-line);
+            background: var(--field);
+            color: var(--text);
+            font-size: 22px;
+            line-height: 1;
+            display: grid;
+            place-items: center;
+            cursor: pointer;
+            transition: transform .36s cubic-bezier(0.22, 1, 0.36, 1), border-radius .36s cubic-bezier(0.22, 1, 0.36, 1), background-color .25s ease;
+        }
+        .lightbox-tutup:hover {
+            background: var(--accent);
+            border-radius: 12px;
+            transform: rotate(90deg) scale(1.06);
+        }
+        .lightbox-tutup:active { transform: scale(0.9); }
 
         .lightbox img {
             display: block;
@@ -404,8 +713,227 @@
             }
         }
 
-        /* Tampilan HP */
+        /* HP */
+        @media (max-width: 760px) {
+            .brand { font-size: 1.2rem; }
+            .hero { padding: 52px 0 88px; }
+            .hero p { font-size: .95rem; margin-bottom: 24px; }
+            .cari {
+                flex-wrap: wrap;
+                border-radius: 22px;
+                padding: 8px;
+                gap: 8px;
+            }
+            .cari .kolom {
+                flex: 1 1 100%;
+                min-width: 0;
+                padding: 0 10px;
+            }
+            .cari input[type=text] { font-size: 16px; height: 44px; }
+            .cari .pill,
+            .filter-btn {
+                flex: 1 1 calc(50% - 4px);
+                min-height: 44px;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                text-align: center;
+            }
+            .filter-panel {
+                right: 0;
+                left: 0;
+                width: auto;
+                transform-origin: top center;
+                padding: 16px;
+            }
+            .filter-panel select { font-size: 16px; }
+            .wa { right: 14px; bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
+            .wa span { display: none; }
+            .foot-grid { grid-template-columns: 1fr; gap: 28px; }
+            .foot-bawah { padding-bottom: calc(108px + env(safe-area-inset-bottom, 0px)); }
+
+            .menu { display: none; }
+            .nav .pill { padding: 8px 18px; font-size: .9rem; }
+
+            /* Bottom Liquid Glass Glossy Dock (ala Instagram iOS) */
+            .bottom-dock {
+                position: fixed;
+                left: 50%;
+                bottom: max(14px, env(safe-area-inset-bottom, 14px));
+                transform: translateX(-50%);
+                z-index: 45;
+                display: grid;
+                grid-auto-flow: column;
+                grid-auto-columns: 1fr;
+                align-items: center;
+                width: calc(100% - 24px);
+                max-width: 420px;
+                padding: 6px;
+                border-radius: 999px;
+                isolation: isolate;
+                overflow: hidden;
+                background:
+                    linear-gradient(165deg, rgba(22, 35, 76, .66) 0%, rgba(10, 17, 42, .54) 55%, rgba(14, 24, 58, .66) 100%);
+                backdrop-filter: blur(28px) saturate(190%) brightness(1.08);
+                -webkit-backdrop-filter: blur(28px) saturate(190%) brightness(1.08);
+                border: 1px solid rgba(143, 176, 255, .26);
+                box-shadow:
+                    0 20px 44px rgba(2, 5, 16, .68),
+                    0 6px 20px rgba(37, 99, 235, .18),
+                    inset 0 1.5px 1px rgba(255, 255, 255, .38),
+                    inset 0 -1px 1px rgba(143, 176, 255, .16),
+                    inset 0 0 22px rgba(37, 99, 235, .14);
+            }
+
+            /* Kilau glossy kaca bagian atas kapsul */
+            .bottom-dock::before {
+                content: '';
+                position: absolute;
+                inset: 1px 6px auto 6px;
+                height: 46%;
+                border-radius: 999px 999px 48% 48%;
+                background: linear-gradient(180deg, rgba(255, 255, 255, .2) 0%, rgba(255, 255, 255, .04) 65%, transparent 100%);
+                pointer-events: none;
+                z-index: 2;
+            }
+
+            /* Efek pantulan cair saat disentuh */
+            .bottom-dock::after {
+                content: '';
+                position: absolute;
+                left: var(--dx, 50%);
+                top: var(--dy, 50%);
+                width: 140px;
+                height: 140px;
+                border-radius: 50%;
+                background: radial-gradient(circle, rgba(143, 176, 255, .26) 0%, rgba(37, 99, 235, .08) 48%, transparent 72%);
+                transform: translate(-50%, -50%) scale(0);
+                opacity: 0;
+                pointer-events: none;
+                z-index: 0;
+                transition: transform .4s cubic-bezier(0.22, 1, 0.36, 1), opacity .3s ease;
+            }
+            .bottom-dock.is-touching::after {
+                transform: translate(-50%, -50%) scale(1);
+                opacity: 1;
+            }
+
+            /* Pill aktif yang mengalir & bermorfosis di dalam kaca */
+            .dock-indicator {
+                position: absolute;
+                top: 6px;
+                left: 0;
+                height: calc(100% - 12px);
+                border-radius: 999px;
+                background: linear-gradient(180deg, rgba(59, 130, 246, .42) 0%, rgba(37, 99, 235, .24) 100%);
+                border: 1px solid rgba(143, 176, 255, .42);
+                box-shadow:
+                    inset 0 1.5px 0.5px rgba(255, 255, 255, .44),
+                    inset 0 -1px 1px rgba(37, 99, 235, .24),
+                    0 6px 18px rgba(37, 99, 235, .32);
+                pointer-events: none;
+                z-index: 0;
+                opacity: 0;
+                transition:
+                    transform .44s cubic-bezier(0.22, 1, 0.36, 1),
+                    width .44s cubic-bezier(0.22, 1, 0.36, 1),
+                    opacity .25s ease;
+            }
+            .dock-indicator.ready { opacity: 1; }
+            .dock-indicator.is-morphing {
+                border-radius: 20px;
+                box-shadow:
+                    inset 0 1.5px 1px rgba(255, 255, 255, .52),
+                    0 8px 24px rgba(37, 99, 235, .42);
+            }
+
+            .dock-item {
+                position: relative;
+                z-index: 1;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: 3px;
+                min-height: 50px;
+                padding: 6px 4px;
+                border-radius: 999px;
+                color: rgba(215, 226, 255, .74);
+                font-size: 10.5px;
+                font-weight: 600;
+                letter-spacing: 0.01em;
+                line-height: 1.1;
+                text-align: center;
+                -webkit-tap-highlight-color: transparent;
+                transition:
+                    color .28s ease,
+                    transform .34s cubic-bezier(0.22, 1, 0.36, 1);
+            }
+            .dock-item svg {
+                width: 20px;
+                height: 20px;
+                fill: none;
+                stroke: currentColor;
+                stroke-width: 1.9;
+                stroke-linecap: round;
+                stroke-linejoin: round;
+                transition: transform .36s cubic-bezier(0.22, 1, 0.36, 1), filter .28s ease;
+            }
+            .dock-item:active {
+                transform: scale(0.9);
+            }
+            .dock-item.is-active {
+                color: #ffffff;
+            }
+            .dock-item.is-active svg {
+                transform: translateY(-1px) scale(1.08);
+                filter: drop-shadow(0 2px 8px rgba(143, 176, 255, .55));
+            }
+        }
+
+        /* Tampilan HP Kecil */
         @media (max-width: 600px) {
+            .wrap { padding: 0 16px; }
+            section { padding: 52px 0 0; }
+            .sub { margin-bottom: 20px; font-size: .94rem; }
+
+            .stats {
+                margin-top: -40px;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 10px;
+            }
+            .stat {
+                padding: 15px 16px;
+                border-radius: 16px;
+            }
+            .stat b { font-size: clamp(1.18rem, 4.8vw, 1.45rem); }
+            .stat span { font-size: .82rem; line-height: 1.35; display: block; }
+            .stats .stat:last-child { grid-column: 1 / -1; }
+
+            .tabs {
+                flex-wrap: nowrap;
+                overflow-x: auto;
+                scrollbar-width: none;
+                -webkit-overflow-scrolling: touch;
+                gap: 4px;
+                padding-bottom: 4px;
+            }
+            .tabs::-webkit-scrollbar { display: none; }
+            .tab {
+                flex: 0 0 auto;
+                white-space: nowrap;
+                padding: 9px 14px;
+                font-size: .86rem;
+            }
+
+            .kamar-slider {
+                gap: 14px;
+                padding: 8px 2px 18px;
+            }
+            .kamar-slider .kartu {
+                flex: 0 0 min(82vw, 290px);
+            }
+
             .galeri-slider {
                 gap: 6px;
             }
@@ -417,42 +945,52 @@
             .galeri-item {
                 flex-basis: 85%;
             }
-        }
 
-        /* HP */
-        @media (max-width: 760px) {
-            .hero { padding: 56px 0 96px; }
-            .cari { flex-wrap: wrap; border-radius: 26px; }
-            .cari .kolom { flex: 1 1 100%; padding: 0 12px; }
-            .cari .pill { flex: 1; }
-            .filter-btn { flex: 1; text-align: center; }
-            .filter-panel { right: 10px; left: 10px; width: auto; }
-            .wa span { display: none; }
-            .foot-grid { grid-template-columns: 1fr; gap: 28px; }
-
-            .hamburger { display: grid; }
-            .nav .pill { padding: 8px 20px; }
-
-            /* Menu jadi panel turun di bawah navbar */
-            .menu {
-                display: none;
-                position: absolute;
-                top: 100%;
-                left: 0;
-                right: 0;
-                flex-direction: column;
-                gap: 0;
-                padding: 6px 20px 14px;
-                background: rgba(11, 18, 48, .97);
-                border-bottom: 1px solid var(--field-line);
-                box-shadow: 0 18px 30px rgba(0, 0, 0, .45);
+            .lightbox-tutup {
+                top: 10px;
+                right: 10px;
+                background: rgba(15, 20, 38, .88);
             }
-            .nav.buka .menu { display: flex; }
-            .menu a { padding: 14px 4px; font-size: 1rem; color: var(--text); border-bottom: 1px solid var(--field-line); }
-            .menu a:last-child { border-bottom: 0; }
+
+            .kotak4 > div,
+            .kontak > div {
+                padding: 20px;
+                border-radius: 18px;
+            }
+            .kontak p { word-break: break-word; }
+            .peta { border-radius: 18px; }
+            .peta iframe { height: 250px; }
+
+            .faq details { padding: 2px 16px; border-radius: 16px; }
+            .faq summary { padding: 14px 0; font-size: .95rem; }
+
+            footer { margin-top: 56px; padding: 40px 0 0; }
+            .foot-bawah { padding: 18px 0 calc(108px + env(safe-area-inset-bottom, 0px)); }
+
+            .wa { right: 14px; bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
+            .wa i { width: 48px; height: 48px; }
         }
 
-        @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+        @media (max-width: 360px) {
+            .stats { grid-template-columns: 1fr; }
+            .brand { font-size: 1.15rem; }
+            .nav .pill { padding: 7px 14px; font-size: .86rem; }
+            .dock-item { font-size: 9.5px; }
+            .dock-item svg { width: 18px; height: 18px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * { transition: none !important; scroll-behavior: auto !important; }
+            html.home-lazy-ready .lazy-reveal {
+                opacity: 1 !important;
+                transform: none !important;
+                filter: none !important;
+            }
+            .lazy-media {
+                opacity: 1 !important;
+                transform: none !important;
+            }
+        }
 
 
             /* =========================
@@ -483,6 +1021,9 @@
         }
 
             .ulasan-card {
+                flex: 0 0 340px;
+                min-width: 0;
+                scroll-snap-align: start;
                 padding: 24px;
                 background: #111c2e;
                 border: 1px solid #263750;
@@ -585,18 +1126,33 @@
             }
 
             .ulasan-ajakan a {
+                position: relative;
+                overflow: hidden;
+                isolation: isolate;
                 display: inline-block;
-                padding: 11px 22px;
-                border-radius: 9px;
+                padding: 11px 24px;
+                border-radius: 12px;
                 background: #2563eb;
                 color: white;
                 text-decoration: none;
                 font-weight: 600;
-                transition: .2s ease;
+                box-shadow: 0 8px 22px rgba(37, 99, 235, .28);
+                transition:
+                    transform .42s cubic-bezier(0.22, 1, 0.36, 1),
+                    border-radius .42s cubic-bezier(0.22, 1, 0.36, 1),
+                    background-color .28s ease,
+                    box-shadow .42s cubic-bezier(0.22, 1, 0.36, 1);
             }
 
             .ulasan-ajakan a:hover {
                 background: #1d4ed8;
+                border-radius: 999px;
+                transform: translateY(-2px) scale(1.02);
+                box-shadow: 0 14px 28px rgba(37, 99, 235, .4);
+            }
+            .ulasan-ajakan a:active {
+                transform: scale(0.96);
+                border-radius: 12px;
             }
 
          @media (max-width: 900px) {
@@ -607,12 +1163,22 @@
 
        @media (max-width: 600px) {
         #ulasan {
-            padding: 55px 0;
+            padding: 52px 0 0;
         }
 
+        .home-rating-summary {
+            width: 100%;
+            justify-content: flex-start;
+            margin: 18px auto 22px;
+            padding: 14px 16px;
+        }
+        .home-rating-star { font-size: 32px; }
+        .home-rating-summary strong { font-size: 21px; }
+
         .ulasan-slider {
-            gap: 16px;
-            padding: 8px 16px 20px;
+            gap: 14px;
+            margin-top: 18px;
+            padding: 8px 2px 18px;
         }
 
         .ulasan-card {
@@ -624,13 +1190,25 @@
         }
 
         .ulasan-ajakan {
-            padding: 24px 18px;
+            padding: 22px 16px;
+        }
+
+        .ulasan-modal-content {
+            padding: 22px 18px;
+        }
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            font-size: 16px;
         }
     }
         
         /* POPUP ULASAN */
         .ulasan-modal {
-            display: none;
+            display: flex;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
             position: fixed;
             inset: 0;
             z-index: 9999;
@@ -639,10 +1217,13 @@
             align-items: center;
             justify-content: center;
             padding: 20px;
+            transition: opacity .32s ease, visibility .32s ease;
         }
 
         .ulasan-modal.aktif {
-            display: flex;
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
         }
 
         .ulasan-modal-content {
@@ -654,9 +1235,20 @@
             padding: 30px;
             background: #111c2e;
             border: 1px solid #29415f;
-            border-radius: 20px;
+            border-radius: 26px;
             box-shadow: 0 20px 60px rgba(0, 0, 0, .4);
-            animation: modalMasuk .25s ease;
+            opacity: 0;
+            transform: translateY(18px) scale(0.93);
+            transition:
+                opacity .36s cubic-bezier(0.22, 1, 0.36, 1),
+                transform .38s cubic-bezier(0.22, 1, 0.36, 1),
+                border-radius .38s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .ulasan-modal.aktif .ulasan-modal-content {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            border-radius: 20px;
         }
 
         .ulasan-modal-content h3 {
@@ -675,33 +1267,81 @@
             position: absolute;
             top: 14px;
             right: 18px;
-            border: none;
+            width: 36px;
+            height: 36px;
+            border: 1px solid transparent;
+            border-radius: 50%;
             background: transparent;
             color: #94a3b8;
-            font-size: 30px;
+            font-size: 26px;
             cursor: pointer;
             line-height: 1;
+            display: grid;
+            place-items: center;
+            transition: transform .36s cubic-bezier(0.22, 1, 0.36, 1), border-radius .36s cubic-bezier(0.22, 1, 0.36, 1), background-color .25s ease, color .25s ease;
         }
 
         .ulasan-modal-close:hover {
             color: white;
+            background: rgba(255, 255, 255, .08);
+            border-radius: 12px;
+            transform: rotate(90deg);
         }
 
         .btn-buka-ulasan {
+            position: relative;
+            overflow: hidden;
+            isolation: isolate;
             display: inline-block;
-            padding: 11px 22px;
+            padding: 11px 24px;
             border: none;
-            border-radius: 9px;
+            border-radius: 12px;
             background: #2563eb;
             color: white;
             font-weight: 600;
             cursor: pointer;
-            transition: .2s ease;
+            box-shadow: 0 8px 22px rgba(37, 99, 235, .28);
+            transition:
+                transform .42s cubic-bezier(0.22, 1, 0.36, 1),
+                border-radius .42s cubic-bezier(0.22, 1, 0.36, 1),
+                background-color .28s ease,
+                box-shadow .42s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         .btn-buka-ulasan:hover {
             background: #1d4ed8;
-            transform: translateY(-2px);
+            border-radius: 999px;
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 14px 28px rgba(37, 99, 235, .42);
+        }
+        .btn-buka-ulasan:active {
+            transform: scale(0.96);
+            border-radius: 12px;
+        }
+
+        /* Layout animation untuk field kondisional form ulasan */
+        .field-collapse {
+            display: grid;
+            grid-template-rows: 0fr;
+            opacity: 0;
+            margin-bottom: 0;
+            transform: translateY(-6px);
+            pointer-events: none;
+            transition:
+                grid-template-rows .38s cubic-bezier(0.22, 1, 0.36, 1),
+                opacity .28s ease,
+                margin-bottom .38s cubic-bezier(0.22, 1, 0.36, 1),
+                transform .38s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .field-collapse.is-open {
+            grid-template-rows: 1fr;
+            opacity: 1;
+            margin-bottom: 20px;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+        .field-collapse-inner {
+            overflow: hidden;
         }
 
         @keyframes modalMasuk {
@@ -831,7 +1471,8 @@
         /* Mobile */
         @media (max-width: 760px) {
             .hero {
-                animation: heroSlowZoom 18s ease-in-out infinite alternate;
+                animation: none;
+                background-size: cover;
                 background-attachment: scroll;
             }
         }
@@ -841,6 +1482,97 @@
             .hero {
                 animation: none;
             }
+        }
+
+        /* =========================================================
+           LAZY REVEAL, STAGGER 40ms, & MEDIA LAZY LOADING (BERANDA)
+           ========================================================= */
+        html.home-lazy-ready .lazy-reveal {
+            opacity: 0;
+            transform: translate3d(0, 26px, 0) scale(0.965);
+            filter: blur(4px);
+            will-change: opacity, transform, filter;
+            transition:
+                opacity .85s cubic-bezier(0.22, 1, 0.36, 1) var(--stagger-delay, 0ms),
+                transform .85s cubic-bezier(0.22, 1, 0.36, 1) var(--stagger-delay, 0ms),
+                filter .85s cubic-bezier(0.22, 1, 0.36, 1) var(--stagger-delay, 0ms),
+                border-color .25s ease,
+                box-shadow .25s ease;
+        }
+
+        html.home-lazy-ready .lazy-reveal.is-visible {
+            opacity: 1;
+            transform: translate3d(0, 0, 0) scale(1);
+            filter: blur(0);
+        }
+
+        html.home-lazy-ready .lazy-reveal.is-settled {
+            --stagger-delay: 0ms;
+            will-change: auto;
+            transition:
+                transform .28s cubic-bezier(0.22, 1, 0.36, 1),
+                border-color .25s ease,
+                box-shadow .25s ease;
+        }
+
+        .kartu.lazy-reveal.is-settled:hover,
+        .galeri-item.lazy-reveal.is-settled:hover {
+            transform: translate3d(0, -4px, 0) scale(1);
+        }
+
+        .ulasan-card.lazy-reveal.is-settled:hover {
+            transform: translate3d(0, -5px, 0) scale(1);
+        }
+
+        /* Stagger 40ms untuk chip fasilitas di dalam kartu kamar */
+        html.home-lazy-ready .kartu .fas span {
+            opacity: 0;
+            transform: translate3d(0, 8px, 0) scale(0.92);
+            transition:
+                opacity .55s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--stagger-delay, 0ms) + var(--tag-i, 0) * 40ms + 80ms),
+                transform .55s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--stagger-delay, 0ms) + var(--tag-i, 0) * 40ms + 80ms);
+        }
+        html.home-lazy-ready .kartu.is-visible .fas span {
+            opacity: 1;
+            transform: translate3d(0, 0, 0) scale(1);
+        }
+
+        /* Media lazy loading shimmer & fade-in perlahan */
+        .foto.is-media-loading::after,
+        .galeri-item.is-media-loading::after,
+        .peta.is-media-loading::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(110deg, transparent 25%, rgba(143, 176, 255, .12) 45%, transparent 65%);
+            background-size: 220% 100%;
+            animation: lazyShimmer 1.4s ease-in-out infinite;
+            pointer-events: none;
+        }
+        @keyframes lazyShimmer {
+            from { background-position: 200% 0; }
+            to { background-position: -40% 0; }
+        }
+        .lazy-media {
+            opacity: 0;
+            transform: scale(1.03);
+            transition: opacity .75s cubic-bezier(0.22, 1, 0.36, 1), transform .75s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .lazy-media.is-loaded {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        /* FLIP Layout Animation states untuk kartu kamar */
+        .kartu.is-flip-enter {
+            opacity: 0;
+            transform: translate3d(0, 18px, 0) scale(0.94);
+        }
+        .kartu.is-flip-exit {
+            opacity: 0 !important;
+            transform: scale(0.9) !important;
+            pointer-events: none;
+            transition: opacity .28s ease, transform .28s cubic-bezier(0.22, 1, 0.36, 1) !important;
         }
     </style>
 </head>
@@ -892,20 +1624,14 @@
             @else
                 <a class="pill" href="{{ route('login') }}">Masuk</a>
             @endif
-
-            <button type="button" class="hamburger" id="tombolMenu"
-                    aria-label="Buka menu" aria-expanded="false" aria-controls="menuUtama">
-                <svg class="ikon-buka" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-                <svg class="ikon-tutup" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
-            </button>
         </div>
     </div>
 </header>
 
 <div class="hero" @if($heroFoto) style="--hero-img: url('{{ $heroFoto }}');" @endif>
-    <div class="rings" aria-hidden="true"><span></span><span></span><span></span></div>
+    <div class="rings-wrap" aria-hidden="true"><div class="rings"><span></span><span></span><span></span></div></div>
     <div class="wrap">
-        <h1>Cari kos yang nyaman, bersih, dan harganya jelas.</h1>
+        <h1>Kamar Nyaman, Harga Transparan.</h1>
         <p>Lihat kamar yang masih kosong, cek fasilitas dan harganya, lalu pesan langsung lewat WhatsApp.</p>
 
         <form class="cari" method="GET" action="{{ route('home') }}#kamar">
@@ -943,40 +1669,42 @@
 </div>
 
 <div class="wrap">
-    <div class="stats">
-        <div class="stat"><b>{{ $jumlahKosong }}</b><span>Kamar tersedia</span></div>
-        <div class="stat"><b>{{ $hargaTermurah ? 'Rp ' . number_format($hargaTermurah, 0, ',', '.') : '-' }}</b><span>Mulai dari / bulan</span></div>
-        <div class="stat"><b>Online</b><span>Bayar dan lapor keluhan lewat aplikasi</span></div>
+    <div class="stats" data-lazy-group>
+        <div class="stat lazy-reveal"><b>{{ $jumlahKosong }}</b><span>Kamar tersedia</span></div>
+        <div class="stat lazy-reveal"><b>{{ $hargaTermurah ? 'Rp ' . number_format($hargaTermurah, 0, ',', '.') : '-' }}</b><span>Mulai dari / bulan</span></div>
+        <div class="stat lazy-reveal"><b>Online</b><span>Bayar dan lapor keluhan lewat aplikasi</span></div>
     </div>
 </div>
 
 <section id="kamar">
     <div class="wrap">
-        <h2>Daftar Kamar</h2>
-        <p class="sub">Data diperbarui langsung dari pengelola kos.</p>
+        <h2 class="lazy-reveal">Daftar Kamar</h2>
+        <p class="sub lazy-reveal">Data diperbarui langsung dari pengelola kos.</p>
 
-        <div class="tabs">
+        <div class="tabs lazy-reveal" data-lazy-group>
             <a class="tab {{ $harga === 'murah' ? 'aktif' : '' }}" href="{{ $tautan(['harga' => 'murah']) }}">&lt; 1 juta</a>
             <a class="tab {{ $harga === 'sedang' ? 'aktif' : '' }}" href="{{ $tautan(['harga' => 'sedang']) }}">1 - 2 juta</a>
             <a class="tab {{ $harga === 'mahal' ? 'aktif' : '' }}" href="{{ $tautan(['harga' => 'mahal']) }}">&gt; 2 juta</a>
             <a class="tab {{ !in_array($harga, ['murah', 'sedang', 'mahal']) ? 'aktif' : '' }}" href="{{ $tautan(['harga' => 'semua']) }}">Semua harga</a>
+            <span class="tab-indicator" aria-hidden="true"></span>
         </div>
 
-        <p class="meta">
+        <p class="meta lazy-reveal">
             {{ $kamars->count() }} kamar ditemukan
             @if ($q !== '') untuk "{{ $q }}" @endif
             &middot; <a href="{{ $tautan(['status' => $status === 'semua' ? 'kosong' : 'semua']) }}" style="color:var(--accent-soft);font-weight:600">
                 {{ $status === 'semua' ? 'Tampilkan yang kosong saja' : 'Tampilkan semua kamar' }}</a>
         </p>
 
+        <div class="kamar-stage" id="kamarStage">
         @if ($kamars->isEmpty())
-            <div class="kosongan">
+            <div class="kosongan lazy-reveal">
                 Tidak ada kamar yang cocok. Coba ubah pencarian atau filter,
                 atau <a href="https://wa.me/{{ config('koskita.wa') }}?text={{ $pesanUmum }}" target="_blank" rel="noopener" style="color:var(--accent-soft);font-weight:600">tanya admin lewat WhatsApp</a>.
             </div>
         @else
 
-        <div class="slider-controls">
+        <div class="slider-controls lazy-reveal">
             <button type="button" onclick="geserSlider('kamar-slider', -1)" aria-label="Kamar sebelumnya">
                 &#10094;
             </button>
@@ -984,13 +1712,19 @@
                 &#10095;
             </button>
         </div>
-            <div class="kamar-slider">
+            <div class="kamar-slider" data-lazy-slider>
                 @foreach ($kamars as $k)
-                    <article class="kartu">
-                        <a class="foto" href="{{ route('kamar.detail', $k) }}" aria-label="Lihat detail kamar {{ $k->nomor_kamar }}">
-                            @php $sampul = $k->fotos->first(); @endphp
+                    @php $sampul = $k->fotos->first(); @endphp
+                    <article class="kartu lazy-reveal" data-kamar-key="{{ route('kamar.detail', $k) }}">
+                        <a class="foto {{ $sampul ? 'is-media-loading' : '' }}" href="{{ route('kamar.detail', $k) }}" aria-label="Lihat detail kamar {{ $k->nomor_kamar }}">
                             @if ($sampul)
-                                <img src="{{ $sampul->url }}" alt="Kamar {{ $k->nomor_kamar }}" loading="lazy">
+                                <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3C/svg%3E"
+                                     data-src="{{ $sampul->url }}"
+                                     alt="Kamar {{ $k->nomor_kamar }}"
+                                     class="lazy-media"
+                                     loading="lazy"
+                                     decoding="async">
+                                <noscript><img src="{{ $sampul->url }}" alt="Kamar {{ $k->nomor_kamar }}"></noscript>
                             @else
                                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>
                             @endif
@@ -1006,7 +1740,7 @@
                             @php $daftarFasilitas = array_slice(preg_split('/[,\n]+/', $k->fasilitas ?? '', -1, PREG_SPLIT_NO_EMPTY), 0, 4); @endphp
                             @if ($daftarFasilitas)
                                 <div class="fas">
-                                    @foreach ($daftarFasilitas as $f)<span>{{ trim($f) }}</span>@endforeach
+                                    @foreach ($daftarFasilitas as $tagIndex => $f)<span style="--tag-i: {{ $tagIndex }};">{{ trim($f) }}</span>@endforeach
                                 </div>
                             @endif
 
@@ -1027,6 +1761,7 @@
                 @endforeach
             </div>
         @endif
+        </div>
     </div>
 </section>
 
@@ -1034,23 +1769,27 @@
 @if ($galeri->isNotEmpty())
 <section id="galeri">
     <div class="wrap">
-        <h2>Galeri Fasilitas</h2>
-        <p class="sub">Sekilas suasana dan fasilitas yang bisa kamu nikmati.</p>
+        <h2 class="lazy-reveal">Galeri Fasilitas</h2>
+        <p class="sub lazy-reveal">Sekilas suasana dan fasilitas yang bisa kamu nikmati.</p>
 
         <div class="galeri-slider">
-            <button type="button" class="galeri-nav galeri-prev" aria-label="Foto sebelumnya">
+            <button type="button" class="galeri-nav galeri-prev lazy-reveal" aria-label="Foto sebelumnya">
                 &#10094;
             </button>
 
-            <div class="galeri-grid">
+            <div class="galeri-grid" data-lazy-slider>
                 @foreach ($galeri as $g)
-                    <button type="button" class="galeri-item"
+                    <button type="button" class="galeri-item lazy-reveal is-media-loading"
                         data-foto="{{ $g->url }}"
                         data-judul="{{ $g->judul }}"
                         aria-label="Perbesar foto{{ $g->judul ? ': ' . $g->judul : '' }}">
-                        <img src="{{ $g->url }}"
+                        <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3C/svg%3E"
+                            data-src="{{ $g->url }}"
                             alt="{{ $g->judul ?: 'Foto fasilitas' }}"
-                            loading="lazy">
+                            class="lazy-media"
+                            loading="lazy"
+                            decoding="async">
+                        <noscript><img src="{{ $g->url }}" alt="{{ $g->judul ?: 'Foto fasilitas' }}"></noscript>
                         @if ($g->judul)
                             <span>{{ $g->judul }}</span>
                         @endif
@@ -1058,7 +1797,7 @@
                 @endforeach
             </div>
 
-            <button type="button" class="galeri-nav galeri-next" aria-label="Foto berikutnya">
+            <button type="button" class="galeri-nav galeri-next lazy-reveal" aria-label="Foto berikutnya">
                 &#10095;
             </button>
         </div>
@@ -1075,25 +1814,25 @@
 
 <section id="kenapa">
     <div class="wrap">
-        <h2>Kenapa Memilih {{ config('koskita.nama') }}?</h2>
-        <p class="sub">Dikelola dengan sistem, jadi lebih rapi dan transparan.</p>
-        <div class="kotak4">
-            <div>
+        <h2 class="lazy-reveal">Kenapa Memilih {{ config('koskita.nama') }}?</h2>
+        <p class="sub lazy-reveal">Dikelola dengan sistem, jadi lebih rapi dan transparan.</p>
+        <div class="kotak4" data-lazy-group>
+            <div class="lazy-reveal">
                 <span class="nomor"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg></span>
                 <b>Harga transparan</b>
                 <p>Harga tiap kamar tercantum jelas, tanpa tebak-tebakan.</p>
             </div>
-            <div>
+            <div class="lazy-reveal">
                 <span class="nomor"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg></span>
                 <b>Bayar dengan mudah</b>
                 <p>Tagihan dan bukti pembayaran tercatat di aplikasi, termasuk lewat QRIS.</p>
             </div>
-            <div>
+            <div class="lazy-reveal">
                 <span class="nomor"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span>
                 <b>Keluhan ditangani</b>
                 <p>Laporkan kerusakan dari akunmu, teknisi ditugaskan dan progresnya bisa dipantau.</p>
             </div>
-            <div>
+            <div class="lazy-reveal">
                 <span class="nomor"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/><path d="m9 14 2 2 4-4"/></svg></span>
                 <b>Terorganisir</b>
                 <p>Pengingat tagihan dan riwayat pembayaran tersimpan rapi.</p>
@@ -1119,12 +1858,12 @@
 
     
     <div class="wrap">
-        <h2>Ulasan Penghuni & Karyawan</h2>
-        <p class="sub">
+        <h2 class="lazy-reveal">Ulasan Penghuni & Karyawan</h2>
+        <p class="sub lazy-reveal">
             Cerita dan pengalaman mereka bersama {{ config('koskita.nama') }}.
         </p>
 
-    <div class="home-rating-summary">
+    <div class="home-rating-summary lazy-reveal">
         <div class="home-rating-star">★</div>
 
         <div>
@@ -1135,7 +1874,7 @@
         </div>
     </div>
 
-        <div class="slider-controls">
+        <div class="slider-controls lazy-reveal">
             <button type="button" onclick="geserSlider('ulasan-slider', -1)" aria-label="Ulasan sebelumnya">
                 &#10094;
             </button>
@@ -1144,9 +1883,9 @@
             </button>
         </div>
             @if($ulasans->isNotEmpty())
-            <div class="ulasan-slider">
+            <div class="ulasan-slider" data-lazy-slider>
                 @foreach($ulasans as $ulasan)
-                    <div class="ulasan-card">
+                    <div class="ulasan-card lazy-reveal">
                         <div class="ulasan-rating">
                             @for($i = 1; $i <= 5; $i++)
                                 <span>{{ $i <= $ulasan->rating ? '★' : '☆' }}</span>
@@ -1175,14 +1914,14 @@
                 @endforeach
             </div>
         @else
-            <div class="ulasan-kosong">
+            <div class="ulasan-kosong lazy-reveal">
                 <p>Belum ada ulasan yang ditampilkan.</p>
                 <span>Jadilah orang pertama yang berbagi pengalaman bersama KosKita.</span>
             </div>
         @endif
 
         @auth
-            <div class="ulasan-ajakan">
+            <div class="ulasan-ajakan lazy-reveal">
                 <h3>Punya pengalaman bersama KosKita?</h3>
                 <p>Bagikan cerita dan penilaian kamu untuk membantu orang lain.</p>
                <button type="button" class="btn-buka-ulasan" onclick="bukaModalUlasan()">
@@ -1190,7 +1929,7 @@
                 </button>
             </div>
         @else
-            <div class="ulasan-ajakan">
+            <div class="ulasan-ajakan lazy-reveal">
                 <h3>Punya pengalaman bersama KosKita?</h3>
                 <p>Masuk ke akunmu untuk membagikan ulasan.</p>
                 <a href="{{ route('login') }}">Masuk untuk Menulis Ulasan</a>
@@ -1221,10 +1960,12 @@
                     </select>
                 </div>
 
-                <div class="form-group" id="fieldNamaKaryawan" style="display: none;">
-                    <label>Nama Karyawan</label>
-                    <input type="text" name="nama_karyawan"
-                        placeholder="Masukkan nama karyawan">
+                <div class="form-group field-collapse" id="fieldNamaKaryawan">
+                    <div class="field-collapse-inner">
+                        <label>Nama Karyawan</label>
+                        <input type="text" name="nama_karyawan"
+                            placeholder="Masukkan nama karyawan">
+                    </div>
                 </div>
 
                 <div class="form-group">
@@ -1258,28 +1999,28 @@
 
 <section id="alur">
     <div class="wrap">
-        <h2>Cara Memesan Kamar</h2>
-        <p class="sub">Empat langkah sederhana.</p>
-        <div class="kotak4">
-            <div>
+        <h2 class="lazy-reveal">Cara Memesan Kamar</h2>
+        <p class="sub lazy-reveal">Empat langkah sederhana.</p>
+        <div class="kotak4" data-lazy-group>
+            <div class="lazy-reveal">
                 <span class="nomor"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span>
                 <small class="langkah">Langkah 1</small>
                 <b>Pilih kamar</b>
                 <p>Lihat daftar kamar yang tersedia dan bandingkan harga serta fasilitasnya.</p>
             </div>
-            <div>
+            <div class="lazy-reveal">
                 <span class="nomor"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
                 <small class="langkah">Langkah 2</small>
                 <b>Hubungi admin</b>
                 <p>Klik tombol pesan, dan chat WhatsApp akan terbuka dengan nomor kamar yang kamu pilih.</p>
             </div>
-            <div>
+            <div class="lazy-reveal">
                 <span class="nomor"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="m9 16 2 2 4-4"/></svg></span>
                 <small class="langkah">Langkah 3</small>
                 <b>Survei dan sepakati</b>
                 <p>Admin menghubungi kamu untuk jadwal survei dan ketentuan sewa.</p>
             </div>
-            <div>
+            <div class="lazy-reveal">
                 <span class="nomor"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21 2-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0 3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg></span>
                 <small class="langkah">Langkah 4</small>
                 <b>Mulai menghuni</b>
@@ -1291,24 +2032,24 @@
 
 <section id="faq">
     <div class="wrap">
-        <h2>Pertanyaan yang Sering Diajukan</h2>
-        <p class="sub">Belum menemukan jawabannya? Tanyakan langsung ke admin.</p>
-        <div class="faq">
-            <details>
+        <h2 class="lazy-reveal">Pertanyaan yang Sering Diajukan</h2>
+        <p class="sub lazy-reveal">Belum menemukan jawabannya? Tanyakan langsung ke admin.</p>
+        <div class="faq" data-lazy-group>
+            <details class="lazy-reveal">
                 <summary>Bagaimana cara memesan kamar?</summary>
-                <p>Pilih kamar yang tersedia, klik "Pesan via WhatsApp", lalu admin akan menghubungi kamu untuk langkah berikutnya.</p>
+                <div class="faq-body"><div class="faq-inner"><p>Pilih kamar yang tersedia, klik "Pesan via WhatsApp", lalu admin akan menghubungi kamu untuk langkah berikutnya.</p></div></div>
             </details>
-            <details>
+            <details class="lazy-reveal">
                 <summary>Bagaimana cara membayar sewa?</summary>
-                <p>Penghuni membayar lewat aplikasi, termasuk QRIS, lalu mengunggah bukti pembayaran. Admin memverifikasinya dan statusnya bisa kamu pantau.</p>
+                <div class="faq-body"><div class="faq-inner"><p>Penghuni membayar lewat aplikasi, termasuk QRIS, lalu mengunggah bukti pembayaran. Admin memverifikasinya dan statusnya bisa kamu pantau.</p></div></div>
             </details>
-            <details>
+            <details class="lazy-reveal">
                 <summary>Bagaimana jika ada fasilitas yang rusak?</summary>
-                <p>Laporkan lewat menu Keluhan di akun penghuni. Admin menugaskan teknisi dan kamu bisa memantau progres penanganannya.</p>
+                <div class="faq-body"><div class="faq-inner"><p>Laporkan lewat menu Keluhan di akun penghuni. Admin menugaskan teknisi dan kamu bisa memantau progres penanganannya.</p></div></div>
             </details>
-            <details>
+            <details class="lazy-reveal">
                 <summary>Apakah bisa survei kamar dulu?</summary>
-                <p>Bisa. Hubungi admin lewat WhatsApp untuk mengatur jadwal survei.</p>
+                <div class="faq-body"><div class="faq-inner"><p>Bisa. Hubungi admin lewat WhatsApp untuk mengatur jadwal survei.</p></div></div>
             </details>
         </div>
     </div>
@@ -1316,28 +2057,28 @@
 
 <section id="kontak">
     <div class="wrap">
-        <h2>Kontak dan Lokasi</h2>
-        <p class="sub">Hubungi admin atau datang langsung untuk survei.</p>
-        <div class="kontak">
-            <div>
+        <h2 class="lazy-reveal">Kontak dan Lokasi</h2>
+        <p class="sub lazy-reveal">Hubungi admin atau datang langsung untuk survei.</p>
+        <div class="kontak" data-lazy-group>
+            <div class="lazy-reveal">
                 <h3>Alamat</h3>
                 <p>{{ config('koskita.alamat') }}</p>
                 <a class="tautan" href="{{ config('koskita.maps_url') }}" target="_blank" rel="noopener">Buka di Google Maps</a>
             </div>
-            <div>
+            <div class="lazy-reveal">
                 <h3>WhatsApp Admin</h3>
                 <p>+{{ config('koskita.wa') }}</p>
                 <a class="tautan" href="https://wa.me/{{ config('koskita.wa') }}?text={{ $pesanUmum }}" target="_blank" rel="noopener">Chat sekarang</a>
             </div>
-            <div>
+            <div class="lazy-reveal">
                 <h3>Email</h3>
                 <p>{{ config('koskita.email') }}</p>
             </div>
         </div>
 
         @if (config('koskita.maps_embed'))
-            <div class="peta">
-                <iframe src="{{ config('koskita.maps_embed') }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Lokasi {{ config('koskita.nama') }}" allowfullscreen></iframe>
+            <div class="peta lazy-reveal is-media-loading">
+                <iframe src="about:blank" data-src="{{ config('koskita.maps_embed') }}" class="lazy-media" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Lokasi {{ config('koskita.nama') }}" allowfullscreen></iframe>
             </div>
         @endif
     </div>
@@ -1345,8 +2086,8 @@
 
 <footer>
     <div class="wrap">
-        <div class="foot-grid">
-            <div>
+        <div class="foot-grid" data-lazy-group>
+            <div class="lazy-reveal">
                 <div class="foot-brand">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>
                     {{ config('koskita.nama') }}
@@ -1354,7 +2095,7 @@
                 <p>Kos yang nyaman, bersih, dan harganya jelas. Bayar tagihan dan laporkan keluhan langsung lewat aplikasi.</p>
             </div>
 
-            <div>
+            <div class="lazy-reveal">
                 <h4>Tautan Cepat</h4>
                 <ul>
                     <li><a href="#kamar">Daftar Kamar</a></li>
@@ -1365,7 +2106,7 @@
                 </ul>
             </div>
 
-            <div>
+            <div class="lazy-reveal">
                 <h4>Kontak</h4>
                 <p>{{ config('koskita.alamat') }}</p>
                 <p>WhatsApp +{{ config('koskita.wa') }}</p>
@@ -1373,7 +2114,7 @@
             </div>
         </div>
 
-        <div class="foot-bawah">
+        <div class="foot-bawah lazy-reveal">
             &copy; {{ date('Y') }} {{ config('koskita.nama') }} &middot; Sistem Manajemen Kos
         </div>
     </div>
@@ -1383,6 +2124,37 @@
     <span>Live Chat</span>
     <i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2a9.9 9.9 0 0 0-8.5 14.9L2 22l5.26-1.38A9.9 9.9 0 1 0 12.04 2zm5.8 14c-.25.7-1.45 1.33-2 1.4-.52.06-1.17.09-1.9-.12a17 17 0 0 1-1.7-.63c-3-1.3-4.95-4.3-5.1-4.5-.15-.2-1.2-1.6-1.2-3.05s.76-2.16 1.03-2.46c.27-.3.6-.37.8-.37h.57c.18 0 .43-.07.67.52.25.6.85 2.07.92 2.22.08.15.13.32.03.52-.1.2-.15.32-.3.5-.15.17-.32.38-.45.52-.15.15-.3.3-.13.6.17.3.77 1.27 1.65 2.05 1.13 1 2.08 1.32 2.38 1.47.3.15.47.12.65-.07.17-.2.75-.87.95-1.17.2-.3.4-.25.67-.15.27.1 1.72.8 2.02.95.3.15.5.22.57.35.08.12.08.72-.17 1.4z"/></svg></i>
 </a>
+
+<nav class="bottom-dock" id="bottomDock" aria-label="Navigasi cepat">
+    <span class="dock-indicator" aria-hidden="true"></span>
+    <a class="dock-item is-active" href="#kamar" data-section="kamar">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>
+        <span>Kamar</span>
+    </a>
+    @if ($galeri->isNotEmpty())
+        <a class="dock-item" href="#galeri" data-section="galeri">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+            <span>Galeri</span>
+        </a>
+    @else
+        <a class="dock-item" href="#alur" data-section="alur">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="m9 14 2 2 4-4"/></svg>
+            <span>Alur</span>
+        </a>
+    @endif
+    <a class="dock-item" href="#ulasan" data-section="ulasan">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <span>Ulasan</span>
+    </a>
+    <a class="dock-item" href="#faq" data-section="faq">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg>
+        <span>FAQ</span>
+    </a>
+    <a class="dock-item" href="#kontak" data-section="kontak">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-5.5 7-12a7 7 0 1 0-14 0c0 6.5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>
+        <span>Kontak</span>
+    </a>
+</nav>
 
 @vite('resources/js/home.js')
 
