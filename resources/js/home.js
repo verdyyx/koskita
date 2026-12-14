@@ -783,10 +783,44 @@ window.__homeLazyBooted = true;
         });
     }
 
+    function initThemeToggle() {
+        const btn = document.getElementById('themeToggle');
+        if (!btn) return;
+        const root = document.documentElement;
+
+        function syncMeta() {
+            const isLight = root.getAttribute('data-theme') === 'light';
+            btn.setAttribute('aria-pressed', isLight ? 'true' : 'false');
+            btn.setAttribute('aria-label', isLight ? 'Ganti ke mode gelap' : 'Ganti ke mode terang');
+            btn.setAttribute('title', isLight ? 'Mode Gelap' : 'Mode Terang');
+        }
+
+        syncMeta();
+
+        btn.addEventListener('click', function () {
+            const nextLight = root.getAttribute('data-theme') !== 'light';
+            root.classList.add('theme-transitioning');
+
+            if (nextLight) {
+                root.setAttribute('data-theme', 'light');
+                root.style.colorScheme = 'light';
+                try { localStorage.setItem('koskita-theme', 'light'); } catch (e) {}
+            } else {
+                root.removeAttribute('data-theme');
+                root.style.colorScheme = 'dark';
+                try { localStorage.setItem('koskita-theme', 'dark'); } catch (e) {}
+            }
+
+            syncMeta();
+            window.setTimeout(() => root.classList.remove('theme-transitioning'), 400);
+        });
+    }
+
     // ========================================
     // INISIALISASI SAAT DOM SIAP
     // ========================================
     document.addEventListener('DOMContentLoaded', function () {
+        initThemeToggle();
         initButtonMorph();
         const dockApi = initBottomDock();
         initLightboxAndModal();

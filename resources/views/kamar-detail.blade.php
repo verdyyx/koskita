@@ -34,6 +34,20 @@
     <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap"></noscript>
 
+    <script>
+        (function () {
+            var root = document.documentElement;
+            try {
+                if (localStorage.getItem('koskita-theme') === 'light') {
+                    root.setAttribute('data-theme', 'light');
+                    root.style.colorScheme = 'light';
+                } else {
+                    root.style.colorScheme = 'dark';
+                }
+            } catch (e) {}
+        })();
+    </script>
+
     <style>
         :root {
             --accent: #2563eb; --accent-dark: #1d4ed8; --accent-soft: #8fb0ff;
@@ -50,7 +64,28 @@
         .nav-in { display: flex; align-items: center; justify-content: space-between; height: 66px; gap: 16px; }
         .brand { display: flex; align-items: center; gap: 9px; color: var(--accent-soft); font-size: 1.35rem; font-weight: 700; letter-spacing: -0.02em; }
         .brand svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-        .nav-kanan { display: flex; align-items: center; gap: 18px; }
+        .nav-kanan { display: flex; align-items: center; gap: 14px; }
+        .theme-toggle {
+            position: relative;
+            display: grid;
+            place-items: center;
+            width: 38px;
+            height: 38px;
+            padding: 0;
+            border-radius: 50%;
+            border: 1px solid var(--field-line);
+            background: rgba(255, 255, 255, .07);
+            color: var(--accent-soft);
+            cursor: pointer;
+            transition: transform .4s cubic-bezier(0.22, 1, 0.36, 1), border-radius .4s cubic-bezier(0.22, 1, 0.36, 1), background-color .28s ease, border-color .28s ease, color .25s ease;
+        }
+        .theme-toggle:hover { border-radius: 13px; background: rgba(37, 99, 235, .18); border-color: rgba(143, 176, 255, .45); color: #fff; transform: translateY(-1px) scale(1.04); }
+        .theme-toggle:active { transform: scale(0.92); border-radius: 50%; }
+        .theme-toggle svg { position: absolute; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; transition: transform .42s cubic-bezier(0.22, 1, 0.36, 1), opacity .28s ease; }
+        .theme-toggle .ikon-matahari { opacity: 1; transform: rotate(0deg) scale(1); }
+        .theme-toggle .ikon-bulan { opacity: 0; transform: rotate(-65deg) scale(0.5); }
+        html[data-theme="light"] .theme-toggle .ikon-matahari { opacity: 0; transform: rotate(65deg) scale(0.5); }
+        html[data-theme="light"] .theme-toggle .ikon-bulan { opacity: 1; transform: rotate(0deg) scale(1); }
         .kembali { color: var(--muted); font-weight: 500; font-size: .92rem; }
         .kembali:hover { color: var(--text); }
         .pill {
@@ -156,6 +191,30 @@
             .wa span { display: none; }
         }
 
+        /* Mode Terang */
+        html[data-theme="light"] {
+            --accent: #2563eb; --accent-dark: #1d4ed8; --accent-soft: #1d4ed8;
+            --bg-top: #eaf1ff; --bg-bottom: #f4f7fb; --field: #ffffff;
+            --field-line: #dbe5f5; --text: #0f172a; --muted: #5b6b84;
+            --ok: #15803d; --bad: #b91c1c;
+        }
+        html[data-theme="light"] .nav { background: rgba(255, 255, 255, .84); box-shadow: 0 4px 20px rgba(15, 23, 42, .05); }
+        html[data-theme="light"] .theme-toggle { background: #eef4ff; border-color: #cbd9f2; color: #1d4ed8; }
+        html[data-theme="light"] .theme-toggle:hover { background: #dbeafe; border-color: #93c5fd; color: #1e40af; }
+        html[data-theme="light"] .utama,
+        html[data-theme="light"] .lain-foto { background: linear-gradient(135deg, #dbeafe, #eff6ff); }
+        html[data-theme="light"] .utama > svg,
+        html[data-theme="light"] .lain-foto svg { stroke: rgba(37, 99, 235, .45); }
+        html[data-theme="light"] .status.kosong { background: rgba(220, 252, 231, .92); color: #15803d; border-color: rgba(22, 163, 74, .35); }
+        html[data-theme="light"] .status.terisi { background: rgba(254, 226, 226, .92); color: #b91c1c; border-color: rgba(220, 38, 38, .3); }
+        html[data-theme="light"] .info,
+        html[data-theme="light"] .lain-kartu { box-shadow: 0 4px 20px rgba(15, 23, 42, .05); }
+        html[data-theme="light"] .fas li { color: #334155; }
+        html[data-theme="light"] .aksi.tidak { background: #f1f5f9; color: #64748b; }
+        html[data-theme="light"] .aksi.garis:hover { background: #eff6ff; color: #1d4ed8; }
+        html[data-theme="light"] footer { color: #64748b; }
+        html[data-theme="light"] .wa span { box-shadow: 0 8px 22px rgba(15, 23, 42, .1); }
+
     </style>
 </head>
 
@@ -169,6 +228,10 @@
         </a>
         <div class="nav-kanan">
             <a class="kembali" href="{{ route('home') }}#kamar">&larr; Semua kamar</a>
+            <button type="button" class="theme-toggle" id="themeToggle" aria-label="Ganti ke mode terang" title="Ganti tema Terang / Gelap">
+                <svg class="ikon-matahari" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+                <svg class="ikon-bulan" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            </button>
             @if ($dash)
                 <a class="pill" href="{{ $dash }}">Dashboard</a>
             @else
@@ -279,6 +342,32 @@
 </a>
 
 @vite('resources/js/app.js')
+<script>
+    (function () {
+        var btn = document.getElementById('themeToggle');
+        if (!btn) return;
+        var root = document.documentElement;
+        function sync() {
+            var isLight = root.getAttribute('data-theme') === 'light';
+            btn.setAttribute('aria-pressed', isLight ? 'true' : 'false');
+            btn.setAttribute('aria-label', isLight ? 'Ganti ke mode gelap' : 'Ganti ke mode terang');
+        }
+        sync();
+        btn.addEventListener('click', function () {
+            var nextLight = root.getAttribute('data-theme') !== 'light';
+            if (nextLight) {
+                root.setAttribute('data-theme', 'light');
+                root.style.colorScheme = 'light';
+                try { localStorage.setItem('koskita-theme', 'light'); } catch (e) {}
+            } else {
+                root.removeAttribute('data-theme');
+                root.style.colorScheme = 'dark';
+                try { localStorage.setItem('koskita-theme', 'dark'); } catch (e) {}
+            }
+            sync();
+        });
+    })();
+</script>
 
 </body>
 </html>
